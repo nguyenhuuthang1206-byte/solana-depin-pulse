@@ -44,6 +44,36 @@ class NoteTests(unittest.TestCase):
         self.assertIsNone(fd.pct(1, 0))
 
 
+class RobustnessTests(unittest.TestCase):
+    def test_sanity_check_blocks_broken_runs(self):
+        good = [{"native": True, "market_cap": 1e6, "liquidity_usd": 1e4} for _ in range(12)]
+        self.assertEqual(fd.sanity_check([{}] * 200, good, 19.0), [])
+        self.assertTrue(fd.sanity_check([{}] * 10, good, 19.0))          # API returned almost nothing
+        self.assertTrue(fd.sanity_check([{}] * 200, good[:3], 19.0))     # lost most Solana tokens
+        self.assertTrue(fd.sanity_check([{}] * 200, good, 99.0))         # impossible share
+        bad = good + [{"native": True, "market_cap": -5, "liquidity_usd": 0}]
+        self.assertTrue(fd.sanity_check([{}] * 200, bad, 19.0))
+
+    def test_liquidity_tolerates_missing_fields(self):
+        original = fd.get
+        fd.get = lambda *a, **k: {"data": [{"attributes": {}}, {"attributes": {"reserve_in_usd": "100", "volume_usd": None}},
+                                            {"attributes": {"reserve_in_usd": "50"}, "relationships": {"dex": {"data": {"id": "orca"}}}}]}
+        try:
+            r = fd.solana_liquidity("x")
+        finally:
+            fd.get = original
+        self.assertEqual(r["liquidity_usd"], 150.0)
+        self.assertEqual(r["pools"], 3)
+
+    def test_holders_tolerates_missing_fields(self):
+        original = fd.get
+        fd.get = lambda *a, **k: {"data": {"attributes": {"holders": None}}}
+        try:
+            self.assertEqual(fd.holder_stats("x"), {"holders": None, "top10_pct": None})
+        finally:
+            fd.get = original
+
+
 class DataTests(unittest.TestCase):
     latest = ROOT / "docs" / "data" / "latest.json"
 

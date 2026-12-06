@@ -190,6 +190,20 @@ def build_note(tokens: list[dict], sol_share: float, sol_share_7d_ago: float | N
     return lines
 
 
+def sanity_check(markets: list, tokens: list, share: float) -> list[str]:
+    """Refuse to publish data that looks broken (API outage, schema change, partial response)."""
+    problems = []
+    if len(markets) < 50:
+        problems.append(f"only {len(markets)} DePIN coins returned")
+    if sum(t["native"] for t in tokens) < 10:
+        problems.append("fewer than 10 Solana-native tokens")
+    if not 1 < share < 90:
+        problems.append(f"implausible Solana share {share:.2f}%")
+    if any((t["market_cap"] or 0) < 0 or (t["liquidity_usd"] or 0) < 0 for t in tokens):
+        problems.append("negative values in data")
+    return problems
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     mode = "pro" if PRO_KEY else "demo" if DEMO_KEY else "public"
@@ -233,6 +247,11 @@ def main() -> int:
     sol_mcap = sum(t["market_cap"] for t in tokens if t["native"])
     bridged_mcap = sum(t["market_cap"] for t in tokens if not t["native"])
     sol_share = sol_mcap / total_mcap * 100 if total_mcap else 0
+
+    problems = sanity_check(markets, tokens, sol_share)
+    if problems:  # keep yesterday's files instead of publishing garbage
+        print("[abort] " + "; ".join(problems))
+        return 2
 
     # 30-day market-cap history for the Solana set (real data, no backfilling by guesswork)
     history: dict[str, list] = {}
