@@ -10,6 +10,19 @@ next to the liquidity in Solana DEX pools, flags tokens where coverage is thin, 
 
 Built for the *Long Tail* hackathon (Analytics, Data & Media track). All code in this repo was written from 1 Dec 2026.
 
+## Pages
+| Page | What you get |
+|---|---|
+| **Overview** | Solana-native share, the four-layer "exploded" view from market cap down to exit liquidity, DEX venue split, 30-day rebased chart, weekly note |
+| **Tokens** | Searchable explorer (cards or table) with 30-day sparklines, coverage, turnover, holders, top-10 share, sector filters, watchlist and CSV export |
+| **Sectors** | One scene per hardware sector: share, weighted 7-day move, liquidity and members |
+| **Tools** | Wallet exposure checker (read-only), side-by-side compare of two tokens, embed code for live charts |
+| **Method** | Pipeline, definitions, every CoinGecko endpoint used, security and known limits |
+
+Click any token anywhere (chart line, legend, card, row, sector, wallet result) to open its profile: 30-day market-cap and price chart, price, 24h/7d/30d, market cap, FDV, volume, Solana DEX liquidity and volume, coverage, turnover, holders, top-10 share, supply, ATH, liquidity split by DEX, mint with copy, watchlist, share link (`#coin=<id>`) and links to CoinGecko, Solscan and GeckoTerminal.
+
+UI in **English (default), 中文, Español, 日本語, 한국어, Tiếng Việt** — the weekly note is generated in all six. Light and dark themes. `Ctrl/⌘ + K` opens token search.
+
 ## What it shows
 - **Solana's share of the DePIN sector** – market cap of Solana-native DePIN tokens vs. the whole CoinGecko DePIN category, logged daily. Tokens that are only bridged to Solana (their main chain is elsewhere) are counted separately so they do not inflate the share.
 - **Liquidity coverage** – liquidity in each token's top 20 Solana DEX pools (pool reserves, both sides, as CoinGecko reports them) ÷ market cap. Under 0.5% is flagged.

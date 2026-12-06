@@ -91,7 +91,7 @@ def depin_markets() -> list[dict]:
     while True:
         batch = get(f"{BASE}/coins/markets", {
             "vs_currency": "usd", "category": "depin", "per_page": 250, "page": page,
-            "price_change_percentage": "7d,30d"})
+            "price_change_percentage": "24h,7d,30d"})
         rows += batch
         if len(batch) < 250:
             return rows
@@ -128,7 +128,8 @@ def solana_liquidity(address: str) -> dict:
     top_dex = max(dexes, key=dexes.get) if dexes else None
     return {"liquidity_usd": round(liq, 2), "volume_24h_usd": round(vol, 2),
             "pools": len(pools), "top_dex": top_dex,
-            "top_dex_share": round(dexes[top_dex] / liq, 4) if top_dex and liq else None}
+            "top_dex_share": round(dexes[top_dex] / liq, 4) if top_dex and liq else None,
+            "dex_liquidity": {k: round(v, 2) for k, v in sorted(dexes.items(), key=lambda kv: -kv[1])}}
 
 
 def holder_stats(address: str) -> dict:
@@ -139,44 +140,95 @@ def holder_stats(address: str) -> dict:
     return {"holders": h.get("count"), "top10_pct": round(float(top10), 2) if top10 else None}
 
 
-def market_cap_history(coin_id: str, days: int = 30) -> list[list[float]]:
+def market_cap_history(coin_id: str, days: int = 30) -> tuple[list, list]:
+    """Daily market cap and price for the last `days` days."""
     d = get(f"{BASE}/coins/{coin_id}/market_chart", {"vs_currency": "usd", "days": days,
                                                        "interval": "daily"})
-    return [[int(t), round(v, 2)] for t, v in d.get("market_caps", [])]
+    mc = [[int(t), round(v, 2)] for t, v in d.get("market_caps", []) if v is not None]
+    px = [[int(t), float(f"{v:.6g}")] for t, v in d.get("prices", []) if v is not None]
+    return mc, px
 
 
 def pct(a: float, b: float) -> float | None:
     return round((a - b) / b * 100, 2) if b else None
 
 
-def build_note(tokens: list[dict], sol_share: float, sol_share_7d_ago: float | None) -> list[str]:
-    """Plain-English weekly note written only from the numbers above (no external claims)."""
+NOTE_T = {
+    "en": {"share_mv": "Solana-native tokens make up {s:.1f}% of total DePIN market cap, {w} {m:.1f} pts from a week ago.",
+           "up": "up", "down": "down", "share": "Solana-native tokens make up {s:.1f}% of total DePIN market cap.",
+           "best": "Best 7-day move: {b} ({bc:+.1f}%). Weakest: {w} ({wc:+.1f}%).",
+           "thin": "Thin Solana DEX liquidity versus size (under 0.5% of market cap): {n}.",
+           "risky": "Concentrated and thinly traded on Solana, the highest exit risk: {n}.", "hold": "top 10 hold {p:.0f}%",
+           "sector": "By sector (market-cap weighted), {a} held up best ({ac:+.1f}%) and {b} fell most ({bc:+.1f}%)."},
+    "vi": {"share_mv": "Token gốc Solana chiếm {s:.1f}% tổng vốn hoá DePIN, {w} {m:.1f} điểm so với tuần trước.",
+           "up": "tăng", "down": "giảm", "share": "Token gốc Solana chiếm {s:.1f}% tổng vốn hoá DePIN.",
+           "best": "Tăng tốt nhất 7 ngày: {b} ({bc:+.1f}%). Yếu nhất: {w} ({wc:+.1f}%).",
+           "thin": "Thanh khoản DEX trên Solana mỏng so với quy mô (dưới 0,5% vốn hoá): {n}.",
+           "risky": "Vừa tập trung sở hữu vừa ít thanh khoản trên Solana, rủi ro thoát hàng cao nhất: {n}.", "hold": "10 ví lớn giữ {p:.0f}%",
+           "sector": "Theo ngành (trọng số vốn hoá), {a} giữ giá tốt nhất ({ac:+.1f}%) và {b} giảm mạnh nhất ({bc:+.1f}%)."},
+    "zh": {"share_mv": "Solana 原生代币占 DePIN 总市值的 {s:.1f}%，较一周前{w} {m:.1f} 个百分点。",
+           "up": "上升", "down": "下降", "share": "Solana 原生代币占 DePIN 总市值的 {s:.1f}%。",
+           "best": "7 日涨幅最佳：{b}（{bc:+.1f}%）。最弱：{w}（{wc:+.1f}%）。",
+           "thin": "Solana DEX 流动性相对规模偏薄（低于市值 0.5%）：{n}。",
+           "risky": "持仓集中且 Solana 链上流动性薄，退出风险最高：{n}。", "hold": "前 10 地址持有 {p:.0f}%",
+           "sector": "按板块（市值加权），{a} 表现最稳（{ac:+.1f}%），{b} 跌幅最大（{bc:+.1f}%）。"},
+    "es": {"share_mv": "Los tokens nativos de Solana suman el {s:.1f}% de la capitalización DePIN total, {w} {m:.1f} pts frente a hace una semana.",
+           "up": "sube", "down": "baja", "share": "Los tokens nativos de Solana suman el {s:.1f}% de la capitalización DePIN total.",
+           "best": "Mejor movimiento en 7 días: {b} ({bc:+.1f}%). El más débil: {w} ({wc:+.1f}%).",
+           "thin": "Liquidez DEX en Solana escasa frente a su tamaño (menos del 0,5% de la capitalización): {n}.",
+           "risky": "Concentrados y con poca liquidez en Solana, el mayor riesgo de salida: {n}.", "hold": "top 10 con {p:.0f}%",
+           "sector": "Por sector (ponderado), {a} resistió mejor ({ac:+.1f}%) y {b} cayó más ({bc:+.1f}%)."},
+    "ja": {"share_mv": "Solana ネイティブトークンは DePIN 時価総額全体の {s:.1f}%、前週比 {w} {m:.1f} ポイント。",
+           "up": "上昇", "down": "低下", "share": "Solana ネイティブトークンは DePIN 時価総額全体の {s:.1f}%。",
+           "best": "7 日間で最も好調：{b}（{bc:+.1f}%）。最も弱い：{w}（{wc:+.1f}%）。",
+           "thin": "規模に比べ Solana DEX の流動性が薄い（時価総額の 0.5% 未満）：{n}。",
+           "risky": "保有が集中し Solana の流動性も薄く、出口リスクが最も高い：{n}。", "hold": "上位 10 が {p:.0f}% 保有",
+           "sector": "セクター別（時価総額加重）では {a} が最も堅調（{ac:+.1f}%）、{b} が最も下落（{bc:+.1f}%）。"},
+    "ko": {"share_mv": "솔라나 네이티브 토큰은 전체 DePIN 시가총액의 {s:.1f}%로, 일주일 전보다 {m:.1f}%p {w}.",
+           "up": "상승", "down": "하락", "share": "솔라나 네이티브 토큰은 전체 DePIN 시가총액의 {s:.1f}%입니다.",
+           "best": "7일 최고 상승: {b} ({bc:+.1f}%). 가장 약한 토큰: {w} ({wc:+.1f}%).",
+           "thin": "규모 대비 솔라나 DEX 유동성이 얇음(시가총액의 0.5% 미만): {n}.",
+           "risky": "보유가 집중되고 솔라나 유동성도 얇아 출구 위험이 가장 높음: {n}.", "hold": "상위 10개가 {p:.0f}% 보유",
+           "sector": "섹터별(시가총액 가중)로 {a}가 가장 선방했고({ac:+.1f}%) {b}가 가장 많이 하락했습니다({bc:+.1f}%)."},
+}
+SECTOR_T = {
+    "vi": {"Compute": "Tính toán", "Wireless": "Không dây", "Bandwidth & Data": "Băng thông & dữ liệu",
+           "Sensors & GNSS": "Cảm biến & GNSS", "Mapping": "Bản đồ", "Storage": "Lưu trữ", "Other": "Khác"},
+    "zh": {"Compute": "算力", "Wireless": "无线网络", "Bandwidth & Data": "带宽与数据",
+           "Sensors & GNSS": "传感器与 GNSS", "Mapping": "地图", "Storage": "存储", "Other": "其他"},
+    "es": {"Compute": "Cómputo", "Wireless": "Inalámbrico", "Bandwidth & Data": "Ancho de banda y datos",
+           "Sensors & GNSS": "Sensores y GNSS", "Mapping": "Mapas", "Storage": "Almacenamiento", "Other": "Otros"},
+    "ja": {"Compute": "コンピュート", "Wireless": "ワイヤレス", "Bandwidth & Data": "帯域とデータ",
+           "Sensors & GNSS": "センサーと GNSS", "Mapping": "マッピング", "Storage": "ストレージ", "Other": "その他"},
+    "ko": {"Compute": "컴퓨팅", "Wireless": "무선", "Bandwidth & Data": "대역폭·데이터",
+           "Sensors & GNSS": "센서·GNSS", "Mapping": "지도", "Storage": "스토리지", "Other": "기타"},
+}
+
+
+def build_note(tokens: list[dict], sol_share: float, sol_share_7d_ago: float | None, lang: str = "en") -> list[str]:
+    """Weekly note written only from the numbers above (no external claims), in en / vi / zh."""
+    T, sec = NOTE_T[lang], SECTOR_T.get(lang, {})
     lines = []
     tokens = [t for t in tokens if t["native"]]
     if sol_share_7d_ago is not None:
         move = sol_share - sol_share_7d_ago
-        word = "up" if move > 0 else "down"
-        lines.append(f"Solana-native tokens make up {sol_share:.1f}% of total DePIN market cap, "
-                     f"{word} {abs(move):.1f} pts from a week ago.")
+        lines.append(T["share_mv"].format(s=sol_share, w=T["up"] if move > 0 else T["down"], m=abs(move)))
     else:
-        lines.append(f"Solana-native tokens make up {sol_share:.1f}% of total DePIN market cap.")
+        lines.append(T["share"].format(s=sol_share))
     # ignore micro caps: a +300% move on a $100K token is noise, not news
     ranked = [t for t in tokens if t["change_7d"] is not None and t["market_cap"] >= 5e6]
     if ranked:
         best = max(ranked, key=lambda t: t["change_7d"])
         worst = min(ranked, key=lambda t: t["change_7d"])
-        lines.append(f"Best 7-day move: {best['name']} ({best['change_7d']:+.1f}%). "
-                     f"Weakest: {worst['name']} ({worst['change_7d']:+.1f}%).")
+        lines.append(T["best"].format(b=best["name"], bc=best["change_7d"], w=worst["name"], wc=worst["change_7d"]))
     thin = [t for t in tokens if t["liq_to_mcap"] is not None and t["market_cap"] > 20e6
             and t["liq_to_mcap"] < 0.005]
     if thin:
-        names = ", ".join(t["name"] for t in sorted(thin, key=lambda t: t["liq_to_mcap"])[:3])
-        lines.append(f"Thin Solana DEX liquidity versus size (under 0.5% of market cap): {names}.")
+        lines.append(T["thin"].format(n=", ".join(t["name"] for t in sorted(thin, key=lambda t: t["liq_to_mcap"])[:3])))
     risky = [t for t in tokens if t["market_cap"] >= 5e6 and (t.get("top10_pct") or 0) >= 50
              and t["liq_to_mcap"] is not None and t["liq_to_mcap"] < 0.005]
     if risky:
-        names = ", ".join(f"{t['name']} (top 10 hold {t['top10_pct']:.0f}%)" for t in risky[:3])
-        lines.append(f"Concentrated and thinly traded on Solana, the highest exit risk: {names}.")
+        lines.append(T["risky"].format(n=", ".join(f"{t['name']} ({T['hold'].format(p=t['top10_pct'])})" for t in risky[:3])))
     sectors: dict[str, list[tuple[float, float]]] = {}
     for t in ranked:
         if t["sector"] != "Other":
@@ -185,10 +237,8 @@ def build_note(tokens: list[dict], sol_share: float, sol_share_7d_ago: float | N
         # market-cap weighted, so one small token cannot swing a whole sector
         avg = {s: sum(c * w for c, w in v) / sum(w for _, w in v) for s, v in sectors.items()}
         lead, lag = max(avg, key=avg.get), min(avg, key=avg.get)
-        lines.append(f"By sector (market-cap weighted), {lead} held up best ({avg[lead]:+.1f}%) "
-                     f"and {lag} fell most ({avg[lag]:+.1f}%).")
+        lines.append(T["sector"].format(a=sec.get(lead, lead), ac=avg[lead], b=sec.get(lag, lag), bc=avg[lag]))
     return lines
-
 
 def sanity_check(markets: list, tokens: list, share: float) -> list[str]:
     """Refuse to publish data that looks broken (API outage, schema change, partial response)."""
@@ -224,7 +274,7 @@ def main() -> int:
         except Exception as e:  # one bad token must not kill the run
             print(f"  ! {m['id']}: {e}")
             liq = {"liquidity_usd": None, "volume_24h_usd": None, "pools": 0,
-                   "top_dex": None, "top_dex_share": None}
+                   "top_dex": None, "top_dex_share": None, "dex_liquidity": {}}
         try:
             time.sleep(PAUSE)
             hold = holder_stats(sol_addr[m["id"]])
@@ -238,6 +288,11 @@ def main() -> int:
             "price": m.get("current_price"), "market_cap": mcap,
             "change_7d": m.get("price_change_percentage_7d_in_currency"),
             "change_30d": m.get("price_change_percentage_30d_in_currency"),
+            "change_24h": m.get("price_change_percentage_24h_in_currency"),
+            "fdv": m.get("fully_diluted_valuation"), "volume_total_24h": m.get("total_volume"),
+            "circulating_supply": m.get("circulating_supply"), "total_supply": m.get("total_supply"),
+            "max_supply": m.get("max_supply"), "ath": m.get("ath"), "ath_change_pct": m.get("ath_change_percentage"),
+            "ath_date": (m.get("ath_date") or "")[:10] or None, "rank": m.get("market_cap_rank"),
             **liq, **hold,
             "liq_to_mcap": round(liq["liquidity_usd"] / mcap, 5) if liq["liquidity_usd"] and mcap else None,
         })
@@ -255,10 +310,11 @@ def main() -> int:
 
     # 30-day market-cap history for the Solana set (real data, no backfilling by guesswork)
     history: dict[str, list] = {}
-    for t in [t for t in tokens if t["native"]][:25]:
+    prices: dict[str, list] = {}
+    for t in [t for t in tokens if t["native"] and t["market_cap"] >= 250_000][:40]:
         time.sleep(PAUSE)
         try:
-            history[t["id"]] = market_cap_history(t["id"])
+            history[t["id"]], prices[t["id"]] = market_cap_history(t["id"])
         except Exception as e:
             print(f"  ! history {t['id']}: {e}")
 
@@ -274,6 +330,7 @@ def main() -> int:
                 if (datetime.fromisoformat(today) - datetime.fromisoformat(s["date"])).days >= 7]
     share_7d = week_ago[-1]["solana_share"] if week_ago else None
     log["market_cap_30d"] = history
+    log["price_30d"] = prices
     hist_path.write_text(json.dumps(log, separators=(",", ":")), "utf-8")
 
     latest = {
@@ -285,6 +342,7 @@ def main() -> int:
         "native_count": sum(t["native"] for t in tokens), "bridged_count": sum(not t["native"] for t in tokens),
         "solana_liquidity_usd": round(sum(t["liquidity_usd"] or 0 for t in tokens)),
         "note": build_note(tokens, sol_share, share_7d),
+        "note_i18n": {lang: build_note(tokens, sol_share, share_7d, lang) for lang in NOTE_T},
         "tokens": tokens,
     }
     (OUT / "latest.json").write_text(json.dumps(latest, indent=1), "utf-8")
