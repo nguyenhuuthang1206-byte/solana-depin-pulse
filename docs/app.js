@@ -1,6 +1,5 @@
 // Solana DePIN Pulse – front end. Reads data/latest.json + data/history.json
 // produced by scripts/fetch_data.py (CoinGecko API). No API key ever reaches the browser.
-const RPC = "https://api.mainnet-beta.solana.com";
 const TOKEN_PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
                         "TokenzQdBNbLqP5VEhdkAS6EPFLC1PE6a4mNmY3X9hS"];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -107,27 +106,44 @@ function embedPicker() {
 }
 
 // ---- wallet exposure (read-only) -------------------------------------------------
+// Free public RPCs block "list every token of a wallet" calls, so we derive the wallet's
+// associated token account for each tracked mint and read them in one getMultipleAccounts call.
+const RPCS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
+const ATA_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 async function rpc(method, params) {
-  const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error.message);
-  return j.result;
+  let last;
+  for (const url of RPCS) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error.message);
+      return j.result;
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+function ata(owner, mint, program) {
+  const { PublicKey } = solanaWeb3;
+  return PublicKey.findProgramAddressSync(
+    [new PublicKey(owner).toBuffer(), new PublicKey(program).toBuffer(), new PublicKey(mint).toBuffer()],
+    new PublicKey(ATA_PROGRAM))[0].toBase58();
 }
 async function exposure(addr) {
   const out = document.getElementById("wallet-out");
   out.textContent = "Reading token accounts…";
   try {
-    const byMint = Object.fromEntries(DATA.tokens.map(t => [t.mint, t]));
+    const pairs = [];
+    for (const t of DATA.tokens) for (const p of TOKEN_PROGRAMS) pairs.push({ t, key: ata(addr, t.mint, p) });
     const held = {};
-    for (const pid of TOKEN_PROGRAMS) {
-      const res = await rpc("getTokenAccountsByOwner", [addr, { programId: pid }, { encoding: "jsonParsed" }]);
-      for (const a of res.value) {
-        const info = a.account.data.parsed.info;
-        const t = byMint[info.mint];
-        const amt = info.tokenAmount.uiAmount || 0;
-        if (t && amt > 0) held[t.id] = (held[t.id] || 0) + amt;
-      }
+    for (let i = 0; i < pairs.length; i += 10) {   // free RPC allows 10 accounts per call
+      const chunk = pairs.slice(i, i + 10);
+      out.textContent = `Reading token accounts… ${Math.round(i / pairs.length * 100)}%`;
+      const res = await rpc("getMultipleAccounts", [chunk.map(c => c.key), { encoding: "jsonParsed" }]);
+      res.value.forEach((acc, k) => {
+        const amt = acc?.data?.parsed?.info?.tokenAmount?.uiAmount || 0;
+        if (amt > 0) held[chunk[k].t.id] = (held[chunk[k].t.id] || 0) + amt;
+      });
     }
     const rows = Object.entries(held).map(([id, amt]) => {
       const t = DATA.tokens.find(x => x.id === id);
@@ -136,15 +152,14 @@ async function exposure(addr) {
     if (!rows.length) { out.textContent = "No tracked DePIN tokens found in this wallet."; return; }
     const total = rows.reduce((s, r) => s + r.val, 0);
     out.innerHTML = `<p><b class="mono">${usd(total)}</b> in ${rows.length} DePIN token(s)</p><table>` +
-      rows.map(r => `<tr><td>${r.t.symbol}</td><td class="r">${r.amt.toLocaleString()}</td>
+      rows.map(r => `<tr><td>${r.t.symbol}</td><td class="r">${r.amt.toLocaleString("en-US")}</td>
         <td class="r">${usd(r.val)}</td><td class="r ${r.t.liq_to_mcap < 0.005 ? "flag" : ""}">${
         r.t.liq_to_mcap == null ? "–" : (r.t.liq_to_mcap * 100).toFixed(2) + "% coverage"}</td></tr>`).join("") +
       "</table>";
   } catch (e) {
     out.textContent = "Could not read this address (" + e.message + "). Public RPC may be rate limited; try again in a minute.";
   }
-}
-document.getElementById("b-check").onclick = () => {
+}document.getElementById("b-check").onclick = () => {
   const a = document.getElementById("i-addr").value.trim();
   if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)) exposure(a);
   else document.getElementById("wallet-out").textContent = "That does not look like a Solana address.";
