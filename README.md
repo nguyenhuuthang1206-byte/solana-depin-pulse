@@ -1,0 +1,69 @@
+# Solana DePIN Pulse
+
+**How much of the DePIN market lives on Solana, how much real DEX liquidity stands behind it, and what moved this week.**
+
+Live: https://nguyenhuuthang1206-byte.github.io/solana-depin-pulse/
+
+DePIN dashboards usually stop at price and market cap. As a hardware engineer I care about a different question:
+if a network's token is worth $500M, how much of that could actually be sold onchain? This dashboard puts market cap
+next to the liquidity in Solana DEX pools, flags tokens where coverage is thin, and writes a short weekly note from the numbers.
+
+Built for the *Long Tail* hackathon (Analytics, Data & Media track). All code in this repo was written from 1 Dec 2026.
+
+## What it shows
+- **Solana's share of the DePIN sector** – market cap of Solana-native DePIN tokens vs. the whole CoinGecko DePIN category, logged daily. Tokens that are only bridged to Solana (their main chain is elsewhere) are counted separately so they do not inflate the share.
+- **Liquidity coverage** – liquidity in each token's top 20 Solana DEX pools (pool reserves, both sides, as CoinGecko reports them) ÷ market cap. Under 0.5% is flagged.
+- **Exit risk** – tokens where the ten largest wallets hold at least half the supply *and* Solana DEX coverage is under 0.5% are called out in the weekly note.
+- **Sector view** – what the network physically does (wireless, mapping, compute, sensors, storage, bandwidth). Only projects I could tag with confidence are tagged; the rest are "Other".
+- **30-day market-cap chart** for the largest Solana DePIN tokens.
+- **Weekly note** – 3–4 plain sentences generated only from the data on the page (no outside claims).
+- **Wallet exposure** – connect Phantom or paste an address to see which DePIN tokens a wallet holds and how liquid they are. Read-only, nothing is signed.
+- **Embeddable charts** – `embed.html?id=<coingecko-id>` gives a live iframe for blogs and newsletters.
+
+## How CoinGecko API is used
+| Endpoint | Used for |
+|---|---|
+| `/coins/markets?category=depin` | Every DePIN token: price, market cap, 7d / 30d change |
+| `/coins/list?include_platform=true` | Which DePIN tokens have a Solana mint |
+| `/onchain/networks/solana/tokens/{mint}/pools` | Top Solana DEX pools per token: reserves, 24h volume, DEX |
+| `/onchain/networks/solana/tokens/{mint}/info` | Holder count and share held by the top 10 wallets (Analyst plan) |
+| `/coins/{id}/market_chart?days=30` | 30-day market-cap history |
+
+Data is attributed on every page and embed, following the CoinGecko attribution guide.
+
+## How Solana is used
+- **Solana onchain data**: liquidity, volume and DEX breakdown come from Solana pools (network id `solana`).
+- **Wallet connection**: Phantom connect + `getTokenAccountsByOwner` on Solana mainnet RPC (SPL Token and Token-2022) to read a wallet's DePIN holdings.
+
+## Architecture
+```
+GitHub Actions (daily cron) ── scripts/fetch_data.py ──> docs/data/latest.json, history.json
+                                   │ COINGECKO_API_KEY from repo secret
+GitHub Pages (docs/) ── index.html + app.js + Chart.js ──> reads the JSON, no key in the browser
+                     └─ Phantom / Solana RPC for the wallet panel
+```
+The API key only lives in GitHub Secrets. The browser only ever sees the generated JSON.
+
+## Run it yourself
+```bash
+git clone https://github.com/nguyenhuuthang1206-byte/solana-depin-pulse
+cd solana-depin-pulse
+cp .env.example .env          # add your CoinGecko key (optional – public endpoints work, just slower and without holder data)
+python scripts/fetch_data.py  # Python 3.10+, standard library only
+python -m http.server -d docs 8000
+# open http://localhost:8000
+```
+For the hosted version: add `COINGECKO_API_KEY` under *Settings → Secrets → Actions*, enable Pages from `main /docs`,
+and run the *Update data* workflow once.
+
+## Screenshots
+_(added before submission)_
+
+## Limits
+- Liquidity counts the top 20 pools per token on Solana only; tokens with most liquidity on CEXs or other chains will look thin here. That is the point, but read it as "onchain exit liquidity on Solana", not total liquidity.
+- Sector tags are manual and deliberately conservative.
+- "Native" = Solana is the first platform CoinGecko lists for the token. Render and GEODNET are treated as native because both projects moved their main token to Solana; see `MIGRATED_TO_SOLANA` in `scripts/fetch_data.py`. Corrections welcome.
+- Not financial advice.
+
+## License
+MIT

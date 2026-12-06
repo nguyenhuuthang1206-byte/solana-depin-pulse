@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana DePIN Pulse</title>
+<meta name="description" content="How much of the DePIN market lives on Solana, how deep its DEX liquidity really is, and what moved this week. Data from CoinGecko API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <h1>Solana DePIN Pulse</h1>
+    <p class="muted">Physical-infrastructure networks on Solana: market share, real DEX liquidity and the week in numbers.</p>
+  </div>
+  <p class="muted small" id="stamp">Loading data…</p>
+</header>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Key numbers">
+    <div><span class="label">Solana-native share of DePIN market cap</span><span class="big mono" id="k-share">–</span></div>
+    <div><span class="label">Solana-native DePIN market cap</span><span class="big mono" id="k-sol">–</span><span class="small muted" id="k-bridged"></span></div>
+    <div><span class="label">All DePIN tokens tracked</span><span class="big mono" id="k-total">–</span></div>
+    <div><span class="label">Solana DEX liquidity (top pools)</span><span class="big mono" id="k-liq">–</span></div>
+  </section>
+
+  <section>
+    <h2>This week</h2>
+    <ul id="note" class="note"></ul>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <h2>Market cap, last 30 days</h2>
+      <p class="muted small">Top Solana DePIN tokens, daily. Hover to read values.</p>
+      <canvas id="c-mcap" height="260"></canvas>
+    </div>
+    <div>
+      <h2>By what the network does</h2>
+      <p class="muted small">Share of Solana DePIN market cap per sector. Untagged projects grouped as Other.</p>
+      <canvas id="c-sector" height="260"></canvas>
+    </div>
+  </section>
+
+  <section>
+    <h2>Liquidity coverage</h2>
+    <p class="muted small">How much Solana DEX liquidity stands behind each token's market cap. Below 0.5% means a large holder cannot exit onchain without moving the price a lot. Top 10 hold = share of supply in the ten largest Solana wallets (includes treasuries, exchanges and pools). Tokens under $250K market cap are hidden.</p>
+    <label class="small"><input type="checkbox" id="cb-bridged"> Include tokens that are only bridged to Solana</label>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr>
+          <th data-k="name">Token</th><th data-k="sector">Sector</th>
+          <th data-k="price" class="r">Price</th><th data-k="market_cap" class="r">Market cap</th>
+          <th data-k="change_7d" class="r">7d</th><th data-k="change_30d" class="r">30d</th>
+          <th data-k="liquidity_usd" class="r">DEX liquidity</th><th data-k="liq_to_mcap" class="r">Coverage</th>
+          <th data-k="holders" class="r">Holders</th><th data-k="top10_pct" class="r">Top 10 hold</th>
+          <th data-k="top_dex">Main DEX</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <h2>Your wallet's DePIN exposure</h2>
+      <p class="muted small">Read-only. Connect Phantom or paste any Solana address; nothing is signed or stored.</p>
+      <div class="row">
+        <button id="b-connect" class="btn">Connect Phantom</button>
+        <input id="i-addr" class="mono" placeholder="or paste a Solana address" spellcheck="false">
+        <button id="b-check" class="btn ghost">Check</button>
+      </div>
+      <div id="wallet-out" class="small"></div>
+    </div>
+    <div>
+      <h2>Embed a live chart</h2>
+      <p class="muted small">Paste into a blog or newsletter; it updates with every data refresh.</p>
+      <div class="row">
+        <select id="s-embed"></select>
+      </div>
+      <pre id="embed-code" class="mono small"></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap muted small">
+  Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> (markets, DePIN category, Solana onchain pools).
+  Wallet balances: Solana mainnet RPC. Not financial advice.
+  · <a href="https://github.com/nguyenhuuthang1206-byte/solana-depin-pulse" target="_blank" rel="noopener">Source</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
