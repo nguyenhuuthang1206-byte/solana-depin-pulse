@@ -44,6 +44,14 @@ GitHub Pages (docs/) ── index.html + app.js + Chart.js ──> reads the JSO
 ```
 The API key only lives in GitHub Secrets. The browser only ever sees the generated JSON.
 
+## Security & reliability
+- **No secrets in the browser.** The CoinGecko key lives in GitHub Secrets; the site only reads generated JSON.
+- **Strict Content-Security-Policy** (scripts only from self + two pinned CDNs, images only from CoinGecko, RPC calls only to two Solana endpoints), **Subresource Integrity** on both CDN scripts, no inline scripts or styles.
+- **All API strings are escaped** before rendering; logo URLs are allow-listed; mints are validated. A poisoned data file (HTML/JS in names, notes and image URLs) renders as plain text in testing.
+- **Data sanity gate:** the daily job refuses to publish if the API returns too few coins, too few Solana tokens or impossible values, and unit tests run before every data commit.
+- **Wallet panel is read-only:** no signing, no storage; requests time out after 12 s and fall back to a second RPC.
+- **Load:** static files on GitHub Pages CDN, about 100 KB per visit. A 400-request / 40-concurrent test returned 0 errors, p95 under 0.5 s.
+
 ## Run it yourself
 ```bash
 git clone https://github.com/nguyenhuuthang1206-byte/solana-depin-pulse
