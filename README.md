@@ -2,7 +2,7 @@
 
 **How much of the DePIN market lives on Solana, how much real DEX liquidity stands behind it, and what moved this week.**
 
-Live: https://nguyenhuuthang1206-byte.github.io/solana-depin-pulse/
+Live: https://nguyenhuuthang1206-byte.github.io/solana-depin-pulse/ · Demo video (2:29): https://youtu.be/rV6t82aK3Sk
 
 DePIN dashboards usually stop at price and market cap. As a hardware engineer I care about a different question:
 if a network's token is worth $500M, how much of that could actually be sold onchain? This dashboard puts market cap
