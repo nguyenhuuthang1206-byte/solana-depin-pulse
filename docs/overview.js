@@ -1,13 +1,13 @@
 // Overview page: hero, weekly note, exploded layers, DEX venues, 30-day chart, links to sub-pages.
 "use strict";
 (() => {
-  const { $, $$, esc, usd, pct, logo, imgOk, dexGroup, t } = DP;
+  const { $, $$, esc, usd, pct, cls, logo, imgOk, dexGroup, t } = DP;
   let D, chart = null;
   const VENUE_COLORS = { Meteora: "#9945FF", Orca: "#FFD900", Raydium: "#14F195", Pump: "#F87171", PancakeSwap: "#D1884F", "Other DEXs": "#64748B" };
 
   DP.load().then(d => {
     D = d; const nat = D.data.tokens.filter(x => x.native);
-    hero(nat); orbit(nat); note(); layers(nat); venues(nat); chartDraw(nat); explore(nat);
+    hero(nat); spotlight(nat); note(); layers(nat); venues(nat); chartDraw(nat); explore(nat);
     DP.reveal(); DP.onScroll.push(layerScroll); layerScroll();
     DP.on(() => { note(); layerScroll(true); chartDraw(nat); });
   }).catch(DP.fail);
@@ -20,16 +20,20 @@
     $("#native-note").textContent = `${dd.native_count} native · +${usd(dd.bridged_on_solana_market_cap)} bridged`;
     $("#liq-note").textContent = `${(liq / (dd.solana_depin_market_cap || 1) * 100).toFixed(2)}% of native mcap`;
   }
-  function orbit(nat) {
-    const spots = [[34, 30, 1], [4, 4, 0], [66, 0, 0], [74, 56, 0], [6, 62, 0], [40, 80, 0], [84, 28, 0]];
-    const ts = nat.filter(x => imgOk(x.image)).slice(0, spots.length);
-    $("#orbit").innerHTML = ts.map((x, i) => `<div class="tile${spots[i][2] ? " big" : ""}" data-coin="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(x.name)}">${logo(x, spots[i][2] ? 60 : 36)}<span>${esc(x.symbol)}</span></div>`).join("");
-    $$("#orbit .tile").forEach((el, i) => { el.style.left = spots[i][0] + "%"; el.style.top = spots[i][1] + "%"; el.style.animationDelay = -(i * .7) + "s"; });
+  // Hero spotlight: largest Solana-native tokens, each a link to its full profile page.
+  function spotlight(nat) {
+    const ts = nat.slice().sort((a, b) => b.market_cap - a.market_cap).slice(0, 5);
+    $("#spot").innerHTML = ts.map((x, i) => `<a class="spot-c${i ? "" : " lead"}" href="coin.html?id=${encodeURIComponent(x.id)}" aria-label="${esc(x.name)}">
+      <span class="ring">${logo(x, i ? 34 : 44)}</span>
+      <span class="spot-n"><b>${esc(x.name)}</b><small class="mono">${esc(x.symbol)} · ${esc(DP.sector(x.sector))}</small></span>
+      <span class="spot-v mono"><b>${usd(x.market_cap)}</b><small class="${cls(x.change_7d)}">${pct(x.change_7d)} 7d</small></span>
+      ${i ? "" : `<canvas class="spot-spark" data-spark="${esc(x.id)}" aria-hidden="true"></canvas>`}<span class="spot-go" aria-hidden="true">→</span></a>`).join("");
+    $$("#spot canvas[data-spark]").forEach(c => DP.spark(c, D.mcap(c.dataset.spark)));
   }
   function note() {
     const lines = D.data.notes[DP.lang()] || D.data.notes.en;
     const box = $("#note"), wasIn = box.classList.contains("in");
-    box.innerHTML = lines.map(l => `<li>${esc(l).replace(/([+-]?\d+(?:[.,]\d+)?%)/g, "<b>$1</b>")}</li>`).join("");
+    box.innerHTML = lines.map(l => `<li><span class="nt">${esc(l).replace(/([+-]?\d+(?:[.,]\d+)?%)/g, "<b>$1</b>")}</span></li>`).join("");
   }
   function layers(nat) {
     const liq = nat.reduce((s, x) => s + (x.liquidity_usd || 0), 0), dd = D.data;

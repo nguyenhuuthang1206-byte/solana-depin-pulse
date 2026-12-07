@@ -156,6 +156,7 @@ const DP = (() => {
       <div class="dactions">
         <button class="btn" id="d-watch">${watched(x.id) ? "★ " + esc(t("d.unwatch")) : "☆ " + esc(t("d.watch"))}</button>
         <button class="btn ghost-btn" id="d-share">${esc(t("d.share"))}</button>
+        <a class="btn ghost-btn" href="coin.html?id=${encodeURIComponent(x.id)}">${esc(t("c.full"))} →</a>
       </div>
       <p class="dlinks mono">${esc(t("d.links"))}:
         <a href="https://www.coingecko.com/en/coins/${encodeURIComponent(x.id)}" target="_blank" rel="noopener noreferrer">CoinGecko</a> ·
@@ -206,7 +207,7 @@ const DP = (() => {
   const onScroll = [];
   function chrome() {
     const page = document.body.dataset.page;
-    $$(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.page === page));
+    $$(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.page === (page === "coin" ? "tokens" : page)));
     const sel = $("#lang-sel");
     if (sel) { sel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
       sel.onchange = () => { if (!Object.hasOwn(LANGS, sel.value)) return; LANG = sel.value; store.set("dp-lang", LANG); applyLang(); if (current) renderDrawer(); }; }
@@ -280,5 +281,5 @@ const DP = (() => {
   function fail(e) { const box = $("#fail"); if (box) { box.hidden = false; box.textContent = "Data failed to load: " + e.message; } }
   document.addEventListener("DOMContentLoaded", () => { chrome(); reveal(); });
   return { $, $$, esc, num, usd, price, pct, big, cls, imgOk, logo, dexGroup, sector, SECTOR_INFO, ADDR_RE, REDUCED, css,
-    t, lang: () => LANG, theme: () => THEME, on: f => listeners.push(f), load, reveal, countUp, spark, onScroll, fail, open, watched, toggleWatch, get D() { return D; } };
+    t, lang: () => LANG, theme: () => THEME, on: f => listeners.push(f), load, reveal, countUp, spark, onScroll, fail, open, watched, toggleWatch, copy, get D() { return D; } };
 })();

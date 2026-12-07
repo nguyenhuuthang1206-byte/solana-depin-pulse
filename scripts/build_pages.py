@@ -70,6 +70,7 @@ def shell(page: str, title: str, desc: str, main: str, scripts: list[str]) -> st
 {CHART}
 {"".join(s + chr(10) for s in scripts)}<script src="i18n.js"></script>
 <script src="i18n-extra.js"></script>
+<script src="i18n-coin.js"></script>
 <script src="core.js"></script>
 <script src="{page}.js"></script>
 </body>
@@ -91,13 +92,18 @@ def sub_hero(key_k: str, key_h: str, key_p: str, label: str) -> str:
 
 OVERVIEW = """<header id="top" class="hero night" data-label="nav.overview">
   <div class="floor" aria-hidden="true"></div>
-  <div class="orbit" id="orbit"></div>
-  <div class="wrap hero-in">
+  <div class="wrap hero-in hero-split">
+   <div class="hero-main">
     <p class="glyphs mono reveal" aria-hidden="true">+ &nbsp; 0&gt;&gt;&gt;1 &nbsp; ◎ &nbsp; ⊠ &nbsp; ◐ &nbsp; ▦ &nbsp; ⌖ &nbsp; ▸▸ ▸</p>
     <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Live · updated</span> <span data-stamp>–</span> UTC</p>
     <h1 class="reveal" data-i18n-html="hero.title"></h1>
     <p class="lede reveal" data-i18n="hero.lede"></p>
-    <div class="stats reveal">
+   </div>
+   <aside class="spot reveal" aria-labelledby="spot-h">
+     <p class="spot-h"><b id="spot-h" class="mono" data-i18n="spot.h">Largest Solana-native</b><span class="mono" data-i18n="spot.s"></span></p>
+     <div class="spot-list" id="spot"></div>
+   </aside>
+    <div class="stats reveal hero-stats">
       <div class="stat"><span class="mono label" data-i18n="hero.s1"></span><span class="num" data-count="share" data-fmt="pct">–</span><span class="mono note" id="share-note"></span></div>
       <div class="stat prize"><span class="mono label" data-i18n="hero.s2"></span><span class="num" data-count="native">–</span><span class="mono note" id="native-note"></span></div>
       <div class="stat"><span class="mono label" data-i18n="hero.s3"></span><span class="num" data-count="liq">–</span><span class="mono note" id="liq-note"></span></div>
@@ -250,12 +256,56 @@ METHOD = sub_hero("nav.method", "m.h", "cta.method", "nav.method") + """
   </div>
 </section>"""
 
+COIN = """<header id="top" class="hero sub coin-hero night" data-label="c.k">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <p class="crumb mono reveal"><a href="index.html">Solana DePIN Pulse</a> / <a href="tokens.html" data-i18n="nav.tokens">Tokens</a> / <span id="c-crumb"></span></p>
+    <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Live · updated</span> <span data-stamp>–</span> UTC</p>
+    <p id="c-missing" class="fail-inline mono" hidden data-i18n="c.notfound"></p>
+    <div class="c-head reveal" id="c-head"></div>
+    <div class="c-nav reveal" id="c-nav"></div>
+    <div class="kpis reveal" id="c-kpis"></div>
+  </div>
+</header>
+<section id="c-chart-s" class="night" data-label="c.chart">
+  <div class="wrap">
+    <div class="frame reveal"><p class="eyebrow mono" data-i18n="c.k"></p><h2 data-i18n="c.chart"></h2></div>
+    <div class="chart-box reveal">
+      <div class="dtabs" id="c-tabs"><button type="button" data-m="mc" data-i18n="d.mc"></button><button type="button" data-m="px" data-i18n="d.px"></button><button type="button" data-m="vs" data-i18n="c.vs"></button></div>
+      <p class="mono small muted" id="c-vsnote" data-i18n="c.vsnote" hidden></p>
+      <div class="chart-h" id="c-chart"></div>
+    </div>
+  </div>
+</section>
+<section id="c-profile-s" class="paper" data-label="c.market">
+  <div class="wrap">
+    <p id="c-verdict" class="verdict mono reveal"></p>
+    <div class="ppanels stagger" id="c-profile"></div>
+    <h4 class="mono c-sub" data-i18n="d.mint"></h4>
+    <div class="mint" id="c-mint"></div>
+    <p class="dlinks mono" id="c-links"></p>
+  </div>
+</section>
+<section id="c-ranks-s" class="night" data-label="c.ranks">
+  <div class="wrap">
+    <div class="frame reveal"><p class="eyebrow mono" data-i18n="c.ranks"></p><h2 data-i18n="c.ranksp"></h2></div>
+    <div class="ranks stagger" id="c-ranks"></div>
+  </div>
+</section>
+<section id="c-peers-wrap" class="paper" data-label="c.peers">
+  <div class="wrap">
+    <div class="frame reveal"><p class="eyebrow mono" data-i18n="c.peers"></p><h2 id="c-peers-h"></h2></div>
+    <div class="peers stagger" id="c-peers"></div>
+  </div>
+</section>"""
+
 DESC = "How much of the DePIN market really lives on Solana, how much DEX liquidity stands behind it, and who holds it. Updated daily from CoinGecko API."
 OUT = {
     "index.html": shell("overview", "Solana DePIN Pulse", DESC, OVERVIEW, []),
     "tokens.html": shell("tokens", "Tokens · Solana DePIN Pulse", DESC, TOKENS, []),
     "sectors.html": shell("sectors", "Sectors · Solana DePIN Pulse", DESC, SECTORS, []),
     "tools.html": shell("tools", "Tools · Solana DePIN Pulse", DESC, TOOLS, [WEB3]),
+    "coin.html": shell("coin", "Token profile · Solana DePIN Pulse", DESC, COIN, []),
     "method.html": shell("method", "Method · Solana DePIN Pulse", DESC, METHOD, []),
 }
 if __name__ == "__main__":

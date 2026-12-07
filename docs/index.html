@@ -36,13 +36,18 @@
 <p id="fail" class="fail" hidden></p>
 <header id="top" class="hero night" data-label="nav.overview">
   <div class="floor" aria-hidden="true"></div>
-  <div class="orbit" id="orbit"></div>
-  <div class="wrap hero-in">
+  <div class="wrap hero-in hero-split">
+   <div class="hero-main">
     <p class="glyphs mono reveal" aria-hidden="true">+ &nbsp; 0&gt;&gt;&gt;1 &nbsp; ◎ &nbsp; ⊠ &nbsp; ◐ &nbsp; ▦ &nbsp; ⌖ &nbsp; ▸▸ ▸</p>
     <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Live · updated</span> <span data-stamp>–</span> UTC</p>
     <h1 class="reveal" data-i18n-html="hero.title"></h1>
     <p class="lede reveal" data-i18n="hero.lede"></p>
-    <div class="stats reveal">
+   </div>
+   <aside class="spot reveal" aria-labelledby="spot-h">
+     <p class="spot-h"><b id="spot-h" class="mono" data-i18n="spot.h">Largest Solana-native</b><span class="mono" data-i18n="spot.s"></span></p>
+     <div class="spot-list" id="spot"></div>
+   </aside>
+    <div class="stats reveal hero-stats">
       <div class="stat"><span class="mono label" data-i18n="hero.s1"></span><span class="num" data-count="share" data-fmt="pct">–</span><span class="mono note" id="share-note"></span></div>
       <div class="stat prize"><span class="mono label" data-i18n="hero.s2"></span><span class="num" data-count="native">–</span><span class="mono note" id="native-note"></span></div>
       <div class="stat"><span class="mono label" data-i18n="hero.s3"></span><span class="num" data-count="liq">–</span><span class="mono note" id="liq-note"></span></div>
@@ -116,6 +121,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous"></script>
 <script src="i18n.js"></script>
 <script src="i18n-extra.js"></script>
+<script src="i18n-coin.js"></script>
 <script src="core.js"></script>
 <script src="overview.js"></script>
 </body>
