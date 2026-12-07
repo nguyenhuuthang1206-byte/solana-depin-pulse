@@ -230,7 +230,7 @@ METHOD = sub_hero("nav.method", "m.h", "cta.method", "nav.method") + """
       <li><b>Turnover</b>: Solana DEX volume in 24h ÷ that liquidity. High turnover with thin liquidity means price moves easily.</li>
       <li><b>Top 10 hold</b>: share of supply in the ten largest Solana wallets. Includes treasuries, exchanges and pools, so read it as an upper bound of concentration.</li>
       <li><b>Exit risk</b>: market cap over $5M, top 10 hold at least 50% and coverage under 0.5%.</li>
-      <li><b>Weekly note</b>: generated from the numbers on this site only, in English, Vietnamese and Chinese. No outside claims.</li>
+      <li><b>Weekly note</b>: generated from the numbers on this site only, in six languages. No outside claims.</li>
     </ul>
     <h3>CoinGecko API endpoints</h3>
     <div class="tablewrap"><table class="mtable"><thead><tr><th>Endpoint</th><th>Used for</th></tr></thead><tbody>
@@ -250,6 +250,7 @@ METHOD = sub_hero("nav.method", "m.h", "cta.method", "nav.method") + """
     <ul>
       <li>Liquidity counts Solana DEX pools only. Tokens that trade mostly on centralised exchanges or other chains look thin here by design.</li>
       <li>Sector tags are manual and deliberately conservative.</li>
+      <li>Tokens CoinGecko lists with a placeholder supply (under 100 units) are hidden from tables, since their price and market cap are not meaningful.</li>
       <li>Not financial advice.</li>
     </ul>
   </div>

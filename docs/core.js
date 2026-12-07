@@ -94,6 +94,8 @@ const DP = (() => {
     const [a, b] = await Promise.all([fetch("data/latest.json", { cache: "no-cache" }), fetch("data/history.json", { cache: "no-cache" })]);
     if (!a.ok || !b.ok) throw new Error("data not available");
     const data = clean(await a.json()), hist = await b.json();
+    // CoinGecko occasionally lists a token with a placeholder supply (e.g. 1 unit at a seven-figure price); hide those rows
+    data.tokens = data.tokens.filter(x => !(x.circulating_supply != null && x.circulating_supply < 100));
     const ser = key => id => { const s = hist[key]?.[id]; return Array.isArray(s) ? s.filter(p => Array.isArray(p) && num(p[0]) != null && num(p[1]) != null) : null; };
     D = { data, hist, mcap: ser("market_cap_30d"), price: ser("price_30d"), byId: Object.fromEntries(data.tokens.map(x => [x.id, x])) };
     const ts = new Date(data.generated_at), stamp = isNaN(ts) ? "–" : ts.toISOString().slice(0, 16).replace("T", " ");
