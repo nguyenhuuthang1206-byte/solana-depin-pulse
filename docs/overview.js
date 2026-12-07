@@ -18,13 +18,14 @@
     $$("[data-count]").forEach(el => { el.dataset.v = vals[el.dataset.count] ?? 0; DP.countUp(el); });
     $("#share-note").textContent = `${usd(dd.depin_total_market_cap)} · ${dd.depin_coin_count} DePIN`;
     $("#native-note").textContent = `${dd.native_count} native · +${usd(dd.bridged_on_solana_market_cap)} bridged`;
+    $("#meta-n").textContent = `${dd.native_count} NATIVE / ${dd.depin_coin_count} DEPIN`;
     $("#liq-note").textContent = `${(liq / (dd.solana_depin_market_cap || 1) * 100).toFixed(2)}% of native mcap`;
   }
   // Hero spotlight: largest Solana-native tokens, each a link to its full profile page.
   function spotlight(nat) {
     const ts = nat.slice().sort((a, b) => b.market_cap - a.market_cap).slice(0, 5);
     $("#spot").innerHTML = ts.map((x, i) => `<a class="spot-c${i ? "" : " lead"}" href="coin.html?id=${encodeURIComponent(x.id)}" aria-label="${esc(x.name)}">
-      <span class="ring">${logo(x, i ? 34 : 44)}</span>
+      <span class="ring${i ? "" : " lead"}">${logo(x, i ? 34 : 44)}</span>
       <span class="spot-n"><b>${esc(x.name)}</b><small class="mono">${esc(x.symbol)} · ${esc(DP.sector(x.sector))}</small></span>
       <span class="spot-v mono"><b>${usd(x.market_cap)}</b><small class="${cls(x.change_7d)}">${pct(x.change_7d)} 7d</small></span>
       ${i ? "" : `<canvas class="spot-spark" data-spark="${esc(x.id)}" aria-hidden="true"></canvas>`}<span class="spot-go" aria-hidden="true">→</span></a>`).join("");

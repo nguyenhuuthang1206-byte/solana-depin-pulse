@@ -3,7 +3,7 @@
 Object.assign(I18N, {
   es: {
     "nav.overview": "Resumen", "nav.tokens": "Tokens", "nav.sectors": "Sectores", "nav.tools": "Herramientas", "nav.method": "Método",
-    "ui.search": "Buscar un token", "ui.theme": "Tema", "ui.lang": "Idioma", "ui.top": "Volver arriba", "ui.live": "En vivo · actualizado",
+    "ui.search": "Buscar un token", "ui.theme": "Tema", "ui.lang": "Idioma", "ui.top": "Volver arriba", "ui.live": "Instantánea diaria ·",
     "hero.title": "¿Cuánto de DePIN está<br><span class=\"sol\">realmente</span> en Solana?",
     "hero.lede": "La capitalización es fácil de citar. Aquí preguntamos qué es realmente nativo de Solana, cuánto podría venderse on-chain y quién lo tiene.",
     "hero.s1": "Cuota nativa de Solana", "hero.s2": "Capitalización DePIN nativa", "hero.s3": "Liquidez DEX detrás", "hero.scroll": "Desliza",
@@ -41,7 +41,7 @@ Object.assign(I18N, {
   },
   ja: {
     "nav.overview": "概要", "nav.tokens": "トークン", "nav.sectors": "セクター", "nav.tools": "ツール", "nav.method": "手法",
-    "ui.search": "トークンを検索", "ui.theme": "テーマ", "ui.lang": "言語", "ui.top": "トップへ", "ui.live": "ライブ · 更新",
+    "ui.search": "トークンを検索", "ui.theme": "テーマ", "ui.lang": "言語", "ui.top": "トップへ", "ui.live": "日次スナップショット ·",
     "hero.title": "DePIN のうち<br><span class=\"sol\">本当に</span> Solana にあるのは？",
     "hero.lede": "時価総額を示すのは簡単です。ここでは、何が本当に Solana ネイティブか、どれだけオンチェーンで売れるか、誰が保有しているかを問います。",
     "hero.s1": "Solana ネイティブ比率", "hero.s2": "ネイティブ DePIN 時価総額", "hero.s3": "背後の DEX 流動性", "hero.scroll": "スクロール",
@@ -79,7 +79,7 @@ Object.assign(I18N, {
   },
   ko: {
     "nav.overview": "개요", "nav.tokens": "토큰", "nav.sectors": "섹터", "nav.tools": "도구", "nav.method": "방법론",
-    "ui.search": "토큰 검색", "ui.theme": "테마", "ui.lang": "언어", "ui.top": "맨 위로", "ui.live": "실시간 · 업데이트",
+    "ui.search": "토큰 검색", "ui.theme": "테마", "ui.lang": "언어", "ui.top": "맨 위로", "ui.live": "일일 스냅샷 ·",
     "hero.title": "DePIN 중 얼마나<br><span class=\"sol\">진짜로</span> 솔라나에 있을까?",
     "hero.lede": "시가총액은 말하기 쉽습니다. 이 페이지는 무엇이 진짜 솔라나 네이티브인지, 온체인에서 얼마나 팔 수 있는지, 누가 보유하는지 묻습니다.",
     "hero.s1": "솔라나 네이티브 비중", "hero.s2": "네이티브 DePIN 시가총액", "hero.s3": "뒤를 받치는 DEX 유동성", "hero.scroll": "스크롤",

@@ -3,6 +3,7 @@
 (() => {
   const X = {
     en: {
+      "tok.count": "Showing {n} of {all} tracked tokens",
       "spot.h": "Largest Solana-native", "spot.s": "Tap a token for its full profile", "c.k": "Token profile", "c.switch": "Switch token",
       "c.prev": "Previous", "c.next": "Next", "c.chart": "Last 30 days", "c.vs": "vs sector", "c.vsnote": "Token and its sector total, both rebased to 100.",
       "c.market": "Market", "c.liq": "Onchain liquidity", "c.hold": "Holders", "c.ath": "All-time high", "c.ranks": "Where it ranks",
@@ -13,6 +14,7 @@
       "c.r.mcap": "Market cap", "c.r.7d": "7-day move", "c.r.cov": "Liquidity coverage", "c.r.hold": "Holders", "c.notfound": "Token not found. Pick one below.",
     },
     vi: {
+      "tok.count": "Đang hiện {n} / {all} token theo dõi",
       "spot.h": "Lớn nhất gốc Solana", "spot.s": "Bấm vào token để xem hồ sơ đầy đủ", "c.k": "Hồ sơ token", "c.switch": "Đổi token",
       "c.prev": "Trước", "c.next": "Sau", "c.chart": "30 ngày qua", "c.vs": "so với ngành", "c.vsnote": "Token và tổng ngành của nó, cùng quy về 100.",
       "c.market": "Thị trường", "c.liq": "Thanh khoản on-chain", "c.hold": "Người nắm giữ", "c.ath": "Đỉnh mọi thời đại", "c.ranks": "Xếp hạng",
@@ -23,6 +25,7 @@
       "c.r.mcap": "Vốn hoá", "c.r.7d": "Biến động 7 ngày", "c.r.cov": "Độ phủ thanh khoản", "c.r.hold": "Người nắm giữ", "c.notfound": "Không tìm thấy token. Chọn một token bên dưới.",
     },
     zh: {
+      "tok.count": "显示 {n} / 共 {all} 个代币",
       "spot.h": "Solana 原生市值前列", "spot.s": "点击代币查看完整档案", "c.k": "代币档案", "c.switch": "切换代币",
       "c.prev": "上一个", "c.next": "下一个", "c.chart": "近 30 天", "c.vs": "对比板块", "c.vsnote": "代币与所属板块总市值，均以 100 为基准。",
       "c.market": "市场", "c.liq": "链上流动性", "c.hold": "持有者", "c.ath": "历史最高", "c.ranks": "排名",
@@ -33,6 +36,7 @@
       "c.r.mcap": "市值", "c.r.7d": "7 日涨跌", "c.r.cov": "流动性覆盖", "c.r.hold": "持有者", "c.notfound": "未找到该代币，请在下方选择。",
     },
     es: {
+      "tok.count": "Mostrando {n} de {all} tokens",
       "spot.h": "Mayores nativos de Solana", "spot.s": "Toca un token para ver su perfil", "c.k": "Perfil del token", "c.switch": "Cambiar token",
       "c.prev": "Anterior", "c.next": "Siguiente", "c.chart": "Últimos 30 días", "c.vs": "vs sector", "c.vsnote": "El token y el total de su sector, ambos en base 100.",
       "c.market": "Mercado", "c.liq": "Liquidez onchain", "c.hold": "Holders", "c.ath": "Máximo histórico", "c.ranks": "Posición",
@@ -43,6 +47,7 @@
       "c.r.mcap": "Capitalización", "c.r.7d": "Cambio 7 días", "c.r.cov": "Cobertura de liquidez", "c.r.hold": "Holders", "c.notfound": "Token no encontrado. Elige uno abajo.",
     },
     ja: {
+      "tok.count": "{all} 件中 {n} 件を表示",
       "spot.h": "Solana ネイティブ上位", "spot.s": "タップで詳細プロフィール", "c.k": "トークン詳細", "c.switch": "トークン切替",
       "c.prev": "前へ", "c.next": "次へ", "c.chart": "過去 30 日", "c.vs": "セクター比較", "c.vsnote": "トークンとセクター合計、どちらも 100 基準。",
       "c.market": "マーケット", "c.liq": "オンチェーン流動性", "c.hold": "保有者", "c.ath": "史上最高値", "c.ranks": "ランキング",
@@ -53,6 +58,7 @@
       "c.r.mcap": "時価総額", "c.r.7d": "7 日騰落", "c.r.cov": "流動性カバー率", "c.r.hold": "保有者", "c.notfound": "トークンが見つかりません。下から選んでください。",
     },
     ko: {
+      "tok.count": "{all}개 중 {n}개 표시",
       "spot.h": "솔라나 네이티브 상위", "spot.s": "토큰을 눌러 상세 프로필 보기", "c.k": "토큰 프로필", "c.switch": "토큰 변경",
       "c.prev": "이전", "c.next": "다음", "c.chart": "최근 30일", "c.vs": "섹터 대비", "c.vsnote": "토큰과 섹터 합계를 모두 100 기준으로 환산.",
       "c.market": "시장", "c.liq": "온체인 유동성", "c.hold": "보유자", "c.ath": "역대 최고가", "c.ranks": "순위",

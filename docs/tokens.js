@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   const { $, $$, esc, usd, price, pct, cls, logo, t, sector } = DP;
-  let D, view = "cards", filter = "all", q = "", sortKey = "market_cap", sortDir = -1;
+  let D, view = matchMedia("(min-width: 900px)").matches ? "table" : "cards", filter = "all", q = "", sortKey = "market_cap", sortDir = -1;
 
   DP.load().then(d => {
     D = d; chips(); render(); DP.reveal();
@@ -25,7 +25,7 @@
   }
   function render() {
     const list = rows();
-    $("#count").textContent = `${list.length} / ${D.data.tokens.length}`;
+    $("#count").textContent = t("tok.count").replace("{n}", list.length).replace("{all}", D.data.tokens.length);
     $("#grid").hidden = view !== "cards"; $("#tablewrap").hidden = view !== "table";
     $$(".seg button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
     if (view === "cards") cards(list); else table(list);

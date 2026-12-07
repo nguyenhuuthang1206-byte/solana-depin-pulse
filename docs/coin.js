@@ -39,12 +39,12 @@
       </div>
       <div class="c-price"><b class="mono">${price(x.price)}</b><span class="mono ${cls(x.change_24h)}">${pct(x.change_24h)} ${esc(t("d.24h"))}</span></div>`;
     $("#c-nav").innerHTML = `
-      ${prev ? `<a class="btn ghost-btn" href="coin.html?id=${encodeURIComponent(prev.id)}">← ${esc(prev.symbol)}</a>` : ""}
-      <label class="c-switch"><span class="mono small muted">${esc(t("c.switch"))}</span><select id="c-sel" aria-label="${esc(t("c.switch"))}">${D.data.tokens.slice().sort((a, b) => b.market_cap - a.market_cap)
+      ${prev ? `<a class="pill" href="coin.html?id=${encodeURIComponent(prev.id)}">← ${esc(t("c.prev"))}: ${esc(prev.symbol)}</a>` : ""}
+      <label class="c-switch"><select id="c-sel" aria-label="${esc(t("c.switch"))}">${D.data.tokens.slice().sort((a, b) => b.market_cap - a.market_cap)
         .map(n => `<option value="${esc(n.id)}"${n.id === x.id ? " selected" : ""}>${esc(n.name)} (${esc(n.symbol)})</option>`).join("")}</select></label>
-      ${next ? `<a class="btn ghost-btn" href="coin.html?id=${encodeURIComponent(next.id)}">${esc(next.symbol)} →</a>` : ""}
-      <button class="btn" id="c-watch" type="button">${DP.watched(x.id) ? "★ " + esc(t("d.unwatch")) : "☆ " + esc(t("d.watch"))}</button>
-      <button class="btn ghost-btn" id="c-share" type="button">${esc(t("d.share"))}</button>`;
+      ${next ? `<a class="pill" href="coin.html?id=${encodeURIComponent(next.id)}">${esc(t("c.next"))}: ${esc(next.symbol)} →</a>` : ""}
+      <button class="pill" id="c-watch" type="button">${DP.watched(x.id) ? "★ " + esc(t("d.unwatch")) : "☆ " + esc(t("d.watch"))}</button>
+      <button class="pill" id="c-share" type="button">${esc(t("d.share"))}</button>`;
     $("#c-sel").onchange = e => go(e.target.value);
     $("#c-watch").onclick = () => DP.toggleWatch(x.id);
     $("#c-share").onclick = () => DP.copy(location.origin + location.pathname + "?id=" + encodeURIComponent(x.id), $("#c-share"));

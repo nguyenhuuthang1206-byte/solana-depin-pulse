@@ -3,7 +3,7 @@
 const I18N = {
   en: {
     "nav.overview": "Overview", "nav.tokens": "Tokens", "nav.sectors": "Sectors", "nav.tools": "Tools", "nav.method": "Method",
-    "ui.search": "Search a token", "ui.theme": "Theme", "ui.lang": "Language", "ui.top": "Back to top", "ui.live": "Live · updated",
+    "ui.search": "Search a token", "ui.theme": "Theme", "ui.lang": "Language", "ui.top": "Back to top", "ui.live": "Daily snapshot ·",
     "hero.title": "How much of DePIN<br>is <span class=\"sol\">really</span> on Solana?",
     "hero.lede": "Market cap is easy to quote. This page asks what is actually native to Solana, how much of it could be sold onchain, and who holds it.",
     "hero.s1": "Solana-native share", "hero.s2": "Native DePIN market cap", "hero.s3": "DEX liquidity behind it", "hero.scroll": "Scroll",
@@ -47,7 +47,7 @@ const I18N = {
   },
   vi: {
     "nav.overview": "Tổng quan", "nav.tokens": "Token", "nav.sectors": "Ngành", "nav.tools": "Công cụ", "nav.method": "Phương pháp",
-    "ui.search": "Tìm token", "ui.theme": "Giao diện", "ui.lang": "Ngôn ngữ", "ui.top": "Về đầu trang", "ui.live": "Trực tiếp · cập nhật",
+    "ui.search": "Tìm token", "ui.theme": "Giao diện", "ui.lang": "Ngôn ngữ", "ui.top": "Về đầu trang", "ui.live": "Ảnh chụp hằng ngày ·",
     "hero.title": "DePIN thực sự<br><span class=\"sol\">nằm trên</span> Solana bao nhiêu?",
     "hero.lede": "Vốn hoá thì ai cũng nêu được. Trang này hỏi: phần nào thật sự là của Solana, bao nhiêu có thể bán được on-chain, và ai đang nắm giữ.",
     "hero.s1": "Thị phần gốc Solana", "hero.s2": "Vốn hoá DePIN gốc", "hero.s3": "Thanh khoản DEX phía sau", "hero.scroll": "Cuộn",
@@ -91,7 +91,7 @@ const I18N = {
   },
   zh: {
     "nav.overview": "概览", "nav.tokens": "代币", "nav.sectors": "板块", "nav.tools": "工具", "nav.method": "方法",
-    "ui.search": "搜索代币", "ui.theme": "主题", "ui.lang": "语言", "ui.top": "返回顶部", "ui.live": "实时 · 更新于",
+    "ui.search": "搜索代币", "ui.theme": "主题", "ui.lang": "语言", "ui.top": "返回顶部", "ui.live": "每日快照 ·",
     "hero.title": "DePIN 有多少<br><span class=\"sol\">真正</span>在 Solana 上？",
     "hero.lede": "市值谁都能报。本页关心的是：哪些真正原生于 Solana，多少能在链上卖出，以及由谁持有。",
     "hero.s1": "Solana 原生占比", "hero.s2": "原生 DePIN 市值", "hero.s3": "背后的 DEX 流动性", "hero.scroll": "向下",

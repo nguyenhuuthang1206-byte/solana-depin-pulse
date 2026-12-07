@@ -52,7 +52,7 @@ Data is attributed on every page and embed, following the CoinGecko attribution 
 ```
 GitHub Actions (daily cron) ── scripts/fetch_data.py ──> docs/data/latest.json, history.json
                                    │ COINGECKO_API_KEY from repo secret
-GitHub Pages (docs/) ── index.html + app.js + Chart.js ──> reads the JSON, no key in the browser
+GitHub Pages (docs/) ── 6 pages + core.js / page scripts + Chart.js ──> reads the JSON, no key in the browser
                      └─ Phantom / Solana RPC for the wallet panel
 ```
 The API key only lives in GitHub Secrets. The browser only ever sees the generated JSON.
@@ -78,7 +78,11 @@ For the hosted version: add `COINGECKO_API_KEY` under *Settings → Secrets → 
 and run the *Update data* workflow once.
 
 ## Screenshots
-_(added before submission)_
+| Overview | Token profile |
+|---|---|
+| ![Overview: Solana-native share, largest tokens, key numbers](docs/img/overview.png) | ![Token profile: price, KPIs, 30-day chart with sector comparison](docs/img/coin.png) |
+| **Tokens** | **Sectors** |
+| ![Token explorer table with liquidity coverage and holder concentration](docs/img/tokens.png) | ![Sector scene: share, weighted 7-day move, members](docs/img/sectors.png) |
 
 ## Limits
 - Liquidity counts the top 20 pools per token on Solana only; tokens with most liquidity on CEXs or other chains will look thin here. That is the point, but read it as "onchain exit liquidity on Solana", not total liquidity.

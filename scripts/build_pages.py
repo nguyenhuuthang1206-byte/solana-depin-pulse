@@ -80,7 +80,6 @@ def shell(page: str, title: str, desc: str, main: str, scripts: list[str]) -> st
 
 def sub_hero(key_k: str, key_h: str, key_p: str, label: str) -> str:
     return f"""<header id="top" class="hero sub night" data-label="{label}">
-  <div class="floor" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <p class="crumb mono reveal"><a href="index.html">Solana DePIN Pulse</a> / <span data-i18n="{key_k}"></span></p>
     <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Live · updated</span> <span data-stamp>–</span> UTC</p>
@@ -94,7 +93,7 @@ OVERVIEW = """<header id="top" class="hero night" data-label="nav.overview">
   <div class="floor" aria-hidden="true"></div>
   <div class="wrap hero-in hero-split">
    <div class="hero-main">
-    <p class="glyphs mono reveal" aria-hidden="true">+ &nbsp; 0&gt;&gt;&gt;1 &nbsp; ◎ &nbsp; ⊠ &nbsp; ◐ &nbsp; ▦ &nbsp; ⌖ &nbsp; ▸▸ ▸</p>
+    <p class="metabar mono reveal"><span>SOLANA DEPIN PULSE</span><span id="meta-n">–</span><span>COINGECKO API</span></p>
     <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Live · updated</span> <span data-stamp>–</span> UTC</p>
     <h1 class="reveal" data-i18n-html="hero.title"></h1>
     <p class="lede reveal" data-i18n="hero.lede"></p>
@@ -169,7 +168,7 @@ TOKENS = sub_hero("nav.tokens", "tok.h", "tok.p", "nav.tokens") + """
   <div class="wrap">
     <div class="toolbar">
       <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" data-i18n-ph="ui.search" placeholder="Search a token" maxlength="40" autocomplete="off"></label>
-      <div class="seg" role="group"><button type="button" data-view="cards" class="on" data-i18n="tok.cards">Cards</button><button type="button" data-view="table" data-i18n="tok.table">Table</button></div>
+      <div class="seg" role="group"><button type="button" data-view="table" data-i18n="tok.table">Table</button><button type="button" data-view="cards" data-i18n="tok.cards">Cards</button></div>
       <label class="check"><input type="checkbox" id="cb-bridged"> <span data-i18n="tok.bridged"></span></label>
       <button class="icon-btn" type="button" id="b-csv" data-i18n="tok.csv">Download CSV</button>
     </div>
@@ -259,18 +258,20 @@ METHOD = sub_hero("nav.method", "m.h", "cta.method", "nav.method") + """
 COIN = """<header id="top" class="hero sub coin-hero night" data-label="c.k">
   <div class="floor" aria-hidden="true"></div>
   <div class="wrap hero-in">
-    <p class="crumb mono reveal"><a href="index.html">Solana DePIN Pulse</a> / <a href="tokens.html" data-i18n="nav.tokens">Tokens</a> / <span id="c-crumb"></span></p>
-    <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Live · updated</span> <span data-stamp>–</span> UTC</p>
+    <div class="c-top reveal">
+      <p class="crumb mono"><a href="index.html">Solana DePIN Pulse</a> / <a href="tokens.html" data-i18n="nav.tokens">Tokens</a> / <span id="c-crumb"></span></p>
+      <div class="c-nav" id="c-nav"></div>
+    </div>
+    <p class="eyebrow mono reveal"><span class="live"></span><span data-i18n="ui.live">Daily snapshot ·</span> <span data-stamp>–</span> UTC</p>
     <p id="c-missing" class="fail-inline mono" hidden data-i18n="c.notfound"></p>
     <div class="c-head reveal" id="c-head"></div>
-    <div class="c-nav reveal" id="c-nav"></div>
     <div class="kpis reveal" id="c-kpis"></div>
   </div>
 </header>
-<section id="c-chart-s" class="night" data-label="c.chart">
+<section id="c-chart-s" class="night tight" data-label="c.chart">
   <div class="wrap">
-    <div class="frame reveal"><p class="eyebrow mono" data-i18n="c.k"></p><h2 data-i18n="c.chart"></h2></div>
     <div class="chart-box reveal">
+      <p class="mono small muted c-ct" data-i18n="c.chart"></p>
       <div class="dtabs" id="c-tabs"><button type="button" data-m="mc" data-i18n="d.mc"></button><button type="button" data-m="px" data-i18n="d.px"></button><button type="button" data-m="vs" data-i18n="c.vs"></button></div>
       <p class="mono small muted" id="c-vsnote" data-i18n="c.vsnote" hidden></p>
       <div class="chart-h" id="c-chart"></div>
